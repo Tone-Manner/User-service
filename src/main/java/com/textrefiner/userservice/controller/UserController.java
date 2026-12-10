@@ -16,11 +16,6 @@ public class UserController {
 
     private final UserService userService;
 
-    // 테스트용 API
-    @GetMapping("/test")
-    public String test() {
-        return "유저 서비스 연결 성공!";
-    }
 
     // 내 정보 조회 API
     @GetMapping("/me")
