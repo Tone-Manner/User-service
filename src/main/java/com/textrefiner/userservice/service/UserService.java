@@ -16,15 +16,16 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class UserService {
 
+    // 무료(FREE) 회원이 만들 수 있는 채팅방 수
+    static final int FREE_CHAT_ROOM_LIMIT = 4;
+
     private final UserRepository userRepository;
 
-    // 프로필이 없으면 FREE 상태로 새로 만든다
+    // 프로필이 없으면 FREE로 만든 뒤 조회한다 (동시 최초 요청에도 안전한 insert-if-absent)
     private User getOrCreate(String email) {
-        return userRepository.findByEmail(email).orElseGet(() -> {
-            User user = new User();
-            user.setEmail(email);
-            return userRepository.save(user);
-        });
+        userRepository.insertIfAbsent(email);
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalStateException("프로필 생성에 실패했습니다."));
     }
 
     // 내 정보 조회 (마이페이지)
@@ -43,13 +44,8 @@ public class UserService {
             return true;
         }
 
-        // 무료 회원(FREE)이면 4개 미만일 때만 허용 -> 카운트 +1 (변경 감지로 자동 반영)
-        if (user.getChatRoomCount() < 4) {
-            user.setChatRoomCount(user.getChatRoomCount() + 1);
-            return true;
-        }
-
-        // 무료 회원인데 이미 4개를 다 썼다면 거절 (결제 유도 트리거)
-        return false;
+        // 무료 회원(FREE)은 한도 미만일 때만 증가. 확인과 증가를 DB가 한 문장으로 처리하므로
+        // 동시에 여러 요청이 와도 한도(4개)를 넘길 수 없다. 거절이면 결제 유도 트리거.
+        return userRepository.incrementChatRoomCountIfBelow(email, FREE_CHAT_ROOM_LIMIT) == 1;
     }
 }
