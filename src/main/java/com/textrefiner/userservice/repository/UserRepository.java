@@ -30,4 +30,14 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Query("update User u set u.chatRoomCount = u.chatRoomCount + 1 "
             + "where u.email = :email and u.chatRoomCount < :limit")
     int incrementChatRoomCountIfBelow(@Param("email") String email, @Param("limit") int limit);
+
+    /**
+     * 채팅방 카운트를 1 감소시킨다(0 아래로는 내려가지 않음).
+     *
+     * @return 감소했으면 1, 이미 0이거나 사용자가 없으면 0
+     */
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("update User u set u.chatRoomCount = u.chatRoomCount - 1 "
+            + "where u.email = :email and u.chatRoomCount > 0")
+    int decrementChatRoomCountIfPositive(@Param("email") String email);
 }
