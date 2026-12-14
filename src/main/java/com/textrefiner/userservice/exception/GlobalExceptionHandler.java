@@ -36,6 +36,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @Override
     protected ResponseEntity<Object> handleExceptionInternal(
             Exception ex, Object body, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        // 직렬화 실패처럼 부모 클래스가 처리하는 5xx도 원인을 남긴다
+        if (status.is5xxServerError()) {
+            log.error("처리하지 못한 예외", ex);
+        }
         Object response = body instanceof ErrorResponse ? body : new ErrorResponse(status.value(), defaultMessage(status));
         return new ResponseEntity<>(response, headers, status);
     }
