@@ -27,7 +27,7 @@ public class InternalChatRoomQuotaController {
             return ResponseEntity.ok().build();
         }
         return ResponseEntity.status(403)
-                .body(new ErrorResponse(403, "무료 대화창 제공량(4개)을 모두 소진했습니다. PRO로 업그레이드 해주세요."));
+                .body(new ErrorResponse(403, "무료 대화창 제공량(4개)을 모두 소진했습니다. 사용하지 않는 대화창을 삭제하거나 PRO로 업그레이드 해주세요."));
     }
 
     // 쿼터 반환 (멱등)
